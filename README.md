@@ -2,7 +2,7 @@
 
 Tool for exporting 2004 to 2006 RuneScape 2 maps from legacy caches so that they can be used in 3D modeling programs like Blender.
 
-[![Screenshot of the original application (showing a modern cache)](./docs/screenshot.webp)](https://www.youtube.com/watch?v=xAggnDgALck)
+![Screenshot of the application showing Varrock from the June 2004 cache (build 243)](./docs/screenshot.webp)
 
 ## 2004 to May 2006 RuneScape cache support (fork)
 
