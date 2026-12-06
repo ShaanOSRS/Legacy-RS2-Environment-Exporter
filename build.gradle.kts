@@ -17,7 +17,6 @@ repositories {
 dependencies {
     implementation(kotlin("stdlib-jdk8"))
     implementation("com.displee:rs-cache-library:7.2.0")
-    implementation("org.jsoup:jsoup:1.14.3")
     implementation("org.apache.commons:commons-compress:1.21")
     implementation("com.fasterxml.jackson.core:jackson-databind:2.13.3")
     implementation("ch.qos.logback:logback-classic:1.2.11")
@@ -25,7 +24,7 @@ dependencies {
     implementation("org.pushing-pixels:radiance-theming:5.0.0")
 
     // lwjgl and dependencies thereof
-    implementation(platform("org.lwjgl:lwjgl-bom:3.3.1"))
+    implementation(platform("org.lwjgl:lwjgl-bom:3.3.6"))
 
     implementation("org.lwjgl", "lwjgl")
     implementation("org.lwjgl", "lwjgl-jawt")
