@@ -32,7 +32,7 @@ For a general walkthrough, see TheSkulled's [tutorial video for the original exp
 - Location names come from the modern OSRS list; some differ or did not exist in 2004 to 2006.
 
 ## Development note
-The old-cache support was largely written by Anthropic's Claude under my direction. I chose the scope and design and tested the results, but haven't read all of the code myself.
+The old-cache support was largely written by Anthropic's Claude under my direction. I chose the scope and design and tested the results.
 
 Bug reports are welcome in the [issue tracker](https://github.com/ShaanOSRS/Legacy-RS2-Environment-Exporter/issues).
 
