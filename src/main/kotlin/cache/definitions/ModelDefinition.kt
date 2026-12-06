@@ -187,14 +187,16 @@ open class ModelDefinition(
                 val idx = face * 6
                 if (textureCoordinate == -1) {
                     /* ktlint-disable no-multi-spaces */
+                    // The face is its own texture triangle: corners A,B,C map to (0,0),(1,0),(0,1),
+                    // matching the computed path below and the original clients.
                     uv[idx    ] = 0.0f
-                    uv[idx + 1] = 1.0f
+                    uv[idx + 1] = 0.0f
 
                     uv[idx + 2] = 1.0f
-                    uv[idx + 3] = 1.0f
+                    uv[idx + 3] = 0.0f
 
                     uv[idx + 4] = 0.0f
-                    uv[idx + 5] = 0.0f
+                    uv[idx + 5] = 1.0f
                     /* ktlint-enable no-multi-spaces */
                 } else {
                     textureCoordinate = textureCoordinate and 0xFF
