@@ -1,8 +1,34 @@
 # Changelog
 
-## Unreleased
+## 2.5.0 &ndash; Legacy RS2 fork
 
-### :sparkles: Enhancements
+First release of the Legacy RS2 Environment Exporter, a fork of ConnorDY's OSRS-Environment-Exporter 2.4.2.
+Everything under "Differences from upstream" is specific to this fork. The "Carried over from upstream" section lists
+upstream changes that were unreleased at the time of forking.
+
+### Differences from upstream
+
+#### :sparkles: New
+- Reads old-format RuneScape caches (`main_file_cache.dat` + `idx0-4`, `.jag` archives): builds 243 to 377 (June 2004 to May 2006), including terrain, floors, objects, models and textures.
+- The cache chooser lists and downloads old caches from the OpenRS2 Archive (the RuneStats modern-cache list was removed).
+- Location search only lists places whose region exists in the loaded cache; the default start region is Lumbridge.
+- Toolbar: **Change Cache** button (restarts the program on the cache chooser) and a label showing the loaded cache.
+- Cache and object data that is missing from an archive is skipped with a log warning instead of crashing.
+
+#### :bug: Fixes and changes to shared behaviour
+- Door and other recoloured models: recolours now also apply to textures (old models store texture ids in the colour field).
+- Faces that use their own corners as a texture triangle now get the correct texture orientation (also affects modern models).
+- Update LWJGL 3.3.1 to 3.3.6 so the preview opens on current Java versions.
+- The update checker points at this fork and no longer crashes on unexpected version tags or network errors.
+- Cache downloads have timeouts, a path check on extracted files, and clean up partial downloads.
+- About dialog resizes to its content; project renamed to Legacy RS2 Environment Exporter.
+
+#### Known limitations
+- Builds from late May 2006 onward use a newer file format and are not supported.
+- Translucent faces, a few placeholder (solid blue) textures and floor texture orientation may differ from the original game.
+- Modern OSRS caches are not offered in the download list and are untested in this fork.
+
+### Carried over from upstream (unreleased at time of fork)
 
 - More locations added
 
