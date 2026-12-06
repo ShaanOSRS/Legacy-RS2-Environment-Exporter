@@ -1,1 +1,1 @@
-rootProject.name = "osrs-environment-exporter"
+rootProject.name = "legacy-rs2-environment-exporter"

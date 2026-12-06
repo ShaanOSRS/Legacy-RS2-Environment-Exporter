@@ -36,11 +36,11 @@ import cache.utils.readByteArray
 import cache.utils.readShortSmart
 import cache.utils.readUnsignedByte
 import cache.utils.readUnsignedShort
-import com.displee.cache.CacheLibrary
+import cache.CacheSource
 import java.io.IOException
 import java.nio.ByteBuffer
 
-class ModelLoader(private val cacheLibrary: CacheLibrary) : ThreadsafeLazyLoader<ModelDefinition>() {
+class ModelLoader(private val source: CacheSource) : ThreadsafeLazyLoader<ModelDefinition>() {
     @Throws(IOException::class)
     override operator fun get(id: Int): ModelDefinition? {
         val def = super.get(id) ?: return null
@@ -49,10 +49,7 @@ class ModelLoader(private val cacheLibrary: CacheLibrary) : ThreadsafeLazyLoader
     }
 
     override fun load(id: Int): ModelDefinition? {
-        val index = cacheLibrary.index(IndexType.MODELS.id)
-        val archive = index.archive(id and 0xffff) ?: return null
-        val stream = ByteBuffer.wrap(archive.files[0]!!.data)
-        archive.restore() // Drop cached archive
+        val stream = ByteBuffer.wrap(source.modelData(id) ?: return null)
         stream.position(stream.limit() - 2)
         val def = when (stream.short.toInt()) {
             -3 -> readModelCommon(id, stream, 26, true, true)

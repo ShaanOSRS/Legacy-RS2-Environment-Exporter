@@ -1,7 +1,7 @@
 package controllers.main
 
 import cache.ParamsManager
-import cache.XteaManager
+import cache.CacheSource
 import cache.definitions.converters.ObjectToModelConverter
 import cache.loaders.LocationsLoader
 import cache.loaders.ModelLoader
@@ -66,8 +66,7 @@ class MainController constructor(
     title: String,
     private val configOptions: ConfigOptions,
     private val startupOptions: StartupOptions,
-    xteaManager: XteaManager,
-    cacheLibrary: CacheLibrary,
+    private val cacheLibrary: CacheSource,
     paramsManager: ParamsManager
 ) : JFrame(title) {
     private val animationTimer: Timer
@@ -98,7 +97,7 @@ class MainController constructor(
         scene = Scene(
             SceneRegionBuilder(
                 regionLoader,
-                LocationsLoader(cacheLibrary, xteaManager),
+                LocationsLoader(cacheLibrary),
                 ObjectLoader(cacheLibrary),
                 underlayLoader,
                 overlayLoader,
@@ -170,6 +169,13 @@ class MainController constructor(
         }
         JToolBar().apply {
             btnExport.let(::add)
+            JButton("Change Cache").apply {
+                addActionListener(::chooseCacheClicked)
+            }.let(::add)
+            Box.createRigidArea(Dimension(8, 8)).let(::add)
+            JLabel(cacheDescription()).apply {
+                toolTipText = configOptions.lastCacheDir.value.get()
+            }.let(::add)
             JToolBar.Separator().let(::add)
             Box.createGlue().let(::add)
 
@@ -230,7 +236,13 @@ class MainController constructor(
         }
 
         val checkForUpdatesEnabled = configOptions.checkForUpdates.value.get()
-        if (checkForUpdatesEnabled) checkForUpdates()
+        if (checkForUpdatesEnabled) {
+            try {
+                checkForUpdates()
+            } catch (e: Exception) {
+                logger.warn("Update check failed: ${e.message}")
+            }
+        }
     }
 
     private fun reportSceneDrawError(t: Throwable) {
@@ -265,13 +277,47 @@ class MainController constructor(
         }
     }
 
+    /** Short label for the loaded cache, e.g. "Cache: 2004-06-21, build 243" for downloaded caches. */
+    private fun cacheDescription(): String {
+        val folder = java.io.File(configOptions.lastCacheDir.value.get()).name
+        val match = Regex("""(\d{4}-\d{2}-\d{2})-build(\d+)""").find(folder)
+        return if (match != null) {
+            "Cache: ${match.groupValues[1]}, build ${match.groupValues[2]}"
+        } else {
+            "Cache: $folder"
+        }
+    }
+
+    private fun chooseCacheClicked(event: ActionEvent) {
+        // Restart in a fresh JVM: tearing down and recreating the GL preview in-process crashes.
+        try {
+            val javaBin = java.io.File(System.getProperty("java.home"), "bin/java").absolutePath
+            val jar = java.io.File(MainController::class.java.protectionDomain.codeSource.location.toURI()).absolutePath
+            if (!jar.endsWith(".jar")) {
+                JOptionPane.showMessageDialog(this, "Change Cache only works when run from the packaged jar (run.bat). Please restart the program manually.")
+                return
+            }
+            configOptions.save()
+            ProcessBuilder(javaBin, "-jar", jar).inheritIO().start()
+        } catch (e: Exception) {
+            JOptionPane.showMessageDialog(this, "Could not restart: ${e.message}")
+            return
+        }
+        kotlin.system.exitProcess(0)
+    }
+
     override fun dispose() {
         super.dispose()
         animationTimer.stop()
     }
 
     private fun locationSearchClicked(event: ActionEvent) {
-        LocationSearchController(this, "Location Search", ::loadRadiusCallback).display()
+        LocationSearchController(
+            this,
+            "Location Search",
+            ::loadRadiusCallback,
+            if (cacheLibrary.legacy) { regionId -> cacheLibrary.hasRegion((regionId shr 8) and 0xFF, regionId and 0xFF) } else null
+        ).display()
     }
 
     private fun loadRadiusCallback(dialog: Component, regionId: Int, radius: Int) =
@@ -343,7 +389,7 @@ class MainController constructor(
             return
         }
 
-        val releaseInfo = getGitHubReleaseInfo()
+        val releaseInfo = getGitHubReleaseInfo() ?: return
 
         // map the response to an array of sorted GitHubRelease
         val objectMapper = ObjectMapper()
@@ -351,13 +397,13 @@ class MainController constructor(
             releaseInfo,
             objectMapper.typeFactory.constructArrayType(GitHubRelease::class.java)
         ).sortedWith { a, b ->
-            val aVersion = a.tagName.split(".").map { it.toInt() }
-            val bVersion = b.tagName.split(".").map { it.toInt() }
+            val aVersion = a.tagName.removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
+            val bVersion = b.tagName.removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
             compareVersions(aVersion, bVersion)
         }
 
         // determine if there is a newer version available
-        val currVersion = rawCurrentVersion.split(".").map { it.toInt() }
+        val currVersion = rawCurrentVersion.split(".").map { it.toIntOrNull() ?: 0 }
         val newerVersionUrl = newerReleaseExists(currVersion, releases)
 
         if (newerVersionUrl != null) {
@@ -379,7 +425,7 @@ class MainController constructor(
 
     private fun getGitHubReleaseInfo(): String? {
         try {
-            val url = URL("https://api.github.com/repos/ConnorDY/OSRS-Environment-Exporter/releases")
+            val url = URL("https://api.github.com/repos/ShaanOSRS/Legacy-RS2-Environment-Exporter/releases")
 
             // create request
             val conn = url.openConnection() as HttpsURLConnection
@@ -401,14 +447,14 @@ class MainController constructor(
             }
             return buffer.toString()
         } catch (e: IOException) {
-            e.printStackTrace()
+            logger.info("Could not check for updates (${e.javaClass.simpleName}); skipping.")
             return null
         }
     }
 
     private fun newerReleaseExists(currVersion: List<Int>, releases: List<GitHubRelease>): String? {
         for (release in releases) {
-            val version = release.tagName.split(".").map { it.toInt() }
+            val version = release.tagName.removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
 
             if (compareVersions(version, currVersion) == 1) {
                 return release.htmlURL

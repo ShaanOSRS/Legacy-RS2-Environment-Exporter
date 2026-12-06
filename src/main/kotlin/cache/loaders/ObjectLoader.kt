@@ -32,17 +32,15 @@ import cache.utils.read24BitInt
 import cache.utils.readString
 import cache.utils.readUnsignedByte
 import cache.utils.readUnsignedShort
-import com.displee.cache.CacheLibrary
+import cache.CacheSource
 import org.slf4j.LoggerFactory
 import java.nio.ByteBuffer
 
-class ObjectLoader(private val cacheLibrary: CacheLibrary) : ThreadsafeLazyLoader<ObjectDefinition>() {
+class ObjectLoader(private val source: CacheSource) : ThreadsafeLazyLoader<ObjectDefinition>() {
     private val logger = LoggerFactory.getLogger(ObjectLoader::class.java)
 
     override fun load(id: Int): ObjectDefinition? {
-        val index = cacheLibrary.index(IndexType.CONFIGS.id)
-        val archive = index.archive(ConfigType.OBJECT.id)
-        val data = archive?.file(id)?.data ?: return null
+        val data = source.objectData(id) ?: return null
         return load(id, data)
     }
 
@@ -115,7 +113,7 @@ class ObjectLoader(private val cacheLibrary: CacheLibrary) : ThreadsafeLazyLoade
         } else if (opcode == 29) {
             def.ambient = inputStream.get().toInt()
         } else if (opcode == 39) {
-            def.contrast = inputStream.get() * 25
+            def.contrast = inputStream.get() * (if (source.legacy) 5 else 25)
         } else if (opcode in 30..34) {
             val actions: Array<String?> = def.actions
             actions[opcode - 30] = inputStream.readString()

@@ -43,6 +43,7 @@ class LocationSearchController(
     owner: JFrame,
     title: String,
     private val loadRegionCallback: (Component, Int, Int) -> Boolean,
+    private val regionFilter: ((Int) -> Boolean)? = null,
 ) : JDialog(owner, title) {
     private val logger = LoggerFactory.getLogger(LocationSearchController::class.java)
     private val listLocations: JList<Location>
@@ -175,7 +176,8 @@ class LocationSearchController(
             )
 
         // Warn if some locations are duplicate.
-        val duplicateLocations = locations.locations.groupBy(::regionIdForLocation).filter { it.value.size > 1 }
+        val available = if (regionFilter == null) locations.locations else ArrayList(locations.locations.filter { regionFilter.invoke(regionIdForLocation(it)) })
+        val duplicateLocations = available.groupBy(::regionIdForLocation).filter { it.value.size > 1 }
         if (duplicateLocations.isNotEmpty()) {
             val duplicateLocationsString = duplicateLocations.map {
                 it.value.joinToString(
@@ -188,7 +190,7 @@ class LocationSearchController(
             logger.warn("Duplicate locations found:\n$duplicateLocationsString")
         }
 
-        return locations.locations
+        return available
     }
 
     private class LocationCell : DefaultListCellRenderer() {

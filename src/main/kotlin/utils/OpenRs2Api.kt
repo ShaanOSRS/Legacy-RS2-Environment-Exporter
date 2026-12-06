@@ -12,12 +12,14 @@ class OpenRs2Api {
 
     private val httpClient = HttpClient.newBuilder()
         .version(HttpClient.Version.HTTP_2)
+        .connectTimeout(java.time.Duration.ofSeconds(15))
         .build()
 
     fun getCaches(): Array<OpenRs2Cache> {
         val request = HttpRequest.newBuilder()
             .uri(URI.create("$OPENRS2_URL/caches.json"))
             .header("Accept", "application/json")
+            .timeout(java.time.Duration.ofSeconds(30))
             .GET()
             .build()
 
@@ -34,6 +36,7 @@ class OpenRs2Api {
         val request = HttpRequest.newBuilder()
             .uri(URI.create("$OPENRS2_URL/caches/runescape/$id/keys.json"))
             .header("Accept", "application/json")
+            .timeout(java.time.Duration.ofSeconds(30))
             .GET()
             .build()
 

@@ -31,16 +31,17 @@ import cache.ParamsManager
 import cache.definitions.TextureDefinition
 import cache.utils.readUnsignedByte
 import cache.utils.readUnsignedShort
-import com.displee.cache.CacheLibrary
+import cache.CacheSource
 import java.nio.ByteBuffer
 
 private const val SINGLE_FILE_TEXTURE_CACHE_REVISION = 234
 
-class TextureLoader(cacheLibrary: CacheLibrary, paramsManager: ParamsManager) {
+class TextureLoader(source: CacheSource, paramsManager: ParamsManager) {
     private val textureDefinitionCache = HashMap<Int, TextureDefinition>()
-    private val shouldUseSingleFileTextures = (paramsManager.getParam(ParamType.REVISION)?.toInt() ?: 0) >= SINGLE_FILE_TEXTURE_CACHE_REVISION
+    private val shouldUseSingleFileTextures = !source.legacy && (paramsManager.getParam(ParamType.REVISION)?.toInt() ?: 0) >= SINGLE_FILE_TEXTURE_CACHE_REVISION
 
     fun getAll(): Array<TextureDefinition?> {
+        if (textureDefinitionCache.isEmpty()) return arrayOfNulls(0)
         val maxId = textureDefinitionCache.maxBy { it.key }.key
         // Jagex skipped texture id 54 so now we have to do this?
         val texArray = arrayOfNulls<TextureDefinition>(maxId + 1)
@@ -104,14 +105,9 @@ class TextureLoader(cacheLibrary: CacheLibrary, paramsManager: ParamsManager) {
     }
 
     init {
-        val index = cacheLibrary.index(IndexType.TEXTURES.id)
-        val archive = index.archive(0)
-        for (file in archive!!.fileIds()) {
-            val data = cacheLibrary.data(IndexType.TEXTURES.id, 0, file)
-            if (data == null) continue
+        for ((file, data) in source.textureData()) {
             val def = if (shouldUseSingleFileTextures) loadSingleFileTexture(file, data) else loadMultiFileTexture(file, data)
             textureDefinitionCache[def.id] = def
         }
-        cacheLibrary.index(IndexType.TEXTURES.id).unCache() // free memory
     }
 }

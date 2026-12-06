@@ -25,7 +25,6 @@
  */
 package cache.loaders
 
-import cache.IndexType
 import cache.ParamType
 import cache.ParamsManager
 import cache.definitions.RegionDefinition
@@ -34,22 +33,22 @@ import cache.definitions.RegionDefinition.Companion.Y
 import cache.definitions.RegionDefinition.Companion.Z
 import cache.utils.readUnsignedByte
 import cache.utils.readUnsignedShort
-import com.displee.cache.CacheLibrary
+import cache.CacheSource
 import org.slf4j.LoggerFactory
 import utils.Utils
 import java.nio.ByteBuffer
 
 class RegionLoader(
-    private val cacheLibrary: CacheLibrary,
+    private val source: CacheSource,
     private val paramsManager: ParamsManager
 ) : ThreadsafeLazyLoader<RegionDefinition>() {
     private val logger = LoggerFactory.getLogger(RegionLoader::class.java)
-    private val readOverlayAsShort = (paramsManager.getParam(ParamType.REVISION)?.toInt() ?: 0) >= OVERLAY_SHORT_BREAKING_CHANGE_REV_NUMBER
+    private val readOverlayAsShort = !source.legacy && (paramsManager.getParam(ParamType.REVISION)?.toInt() ?: 0) >= OVERLAY_SHORT_BREAKING_CHANGE_REV_NUMBER
 
     override fun load(id: Int): RegionDefinition? {
         val regionX = (id shr 8) and 0xFF
         val regionY = id and 0xFF
-        val map = cacheLibrary.data(IndexType.MAPS.id, "m${regionX}_$regionY")
+        val map = source.mapData(regionX, regionY)
         if (map == null) {
             logger.warn("Could not load region (tile) data for $id")
             return null
@@ -72,7 +71,7 @@ class RegionLoader(
                             break
                         } else if (attribute <= 49) {
                             tile.attrOpcode = attribute
-                            tile.overlayId = if (readOverlayAsShort) inputStream.short else inputStream.get().toShort()
+                            tile.overlayId = if (readOverlayAsShort) inputStream.short else (inputStream.get().toInt() and 0xFF).toShort()
                             tile.overlayPath = ((attribute - 2) / 4).toByte()
                             tile.overlayRotation = (attribute - 2 and 3).toByte()
                         } else if (attribute <= 81) {

@@ -29,10 +29,10 @@ import cache.IndexType
 import cache.definitions.UnderlayDefinition
 import cache.utils.read24BitInt
 import cache.utils.readUnsignedByte
-import com.displee.cache.CacheLibrary
+import cache.CacheSource
 import java.nio.ByteBuffer
 
-class UnderlayLoader(cacheLibrary: CacheLibrary) {
+class UnderlayLoader(source: CacheSource) {
     private val underlayDefinitionCache = HashMap<Int, UnderlayDefinition>()
 
     fun get(id: Int): UnderlayDefinition? {
@@ -57,10 +57,7 @@ class UnderlayLoader(cacheLibrary: CacheLibrary) {
     }
 
     init {
-        val index = cacheLibrary.index(IndexType.CONFIGS.id)
-        val archive = index.archive(ConfigType.UNDERLAY.id)
-        for (file in archive!!.fileIds()) {
-            val data = cacheLibrary.data(IndexType.CONFIGS.id, ConfigType.UNDERLAY.id, file)
+        for ((file, data) in source.underlayData()) {
             val def = load(file, data)
             underlayDefinitionCache[def.id] = def
         }

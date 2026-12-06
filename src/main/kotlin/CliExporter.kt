@@ -9,6 +9,9 @@ import cache.loaders.RegionLoader
 import cache.loaders.SpriteLoader
 import cache.loaders.TextureLoader
 import cache.loaders.UnderlayLoader
+import cache.CacheSource
+import cache.Js5CacheSource
+import cache.legacy.LegacyCacheSource
 import com.displee.cache.CacheLibrary
 import controllers.main.CountingSceneLoadProgressListener
 import controllers.worldRenderer.SceneExporter
@@ -25,15 +28,20 @@ class CliExporter(startupOptions: StartupOptions) {
     val exporter: SceneExporter
 
     init {
-        val cacheLibrary = CacheLibrary("${startupOptions.cacheDir}/cache")
-        val xteaManager = XteaManager(startupOptions.cacheDir)
+        val cachePath = "${startupOptions.cacheDir}/cache"
         val paramsManager = ParamsManager()
-        paramsManager.loadFromPath(startupOptions.cacheDir)
+        val cacheLibrary: CacheSource = if (LegacyCacheSource.isLegacyCache(cachePath)) {
+            LegacyCacheSource(cachePath)
+        } else {
+            val xteaManager = XteaManager(startupOptions.cacheDir)
+            paramsManager.loadFromPath(startupOptions.cacheDir)
+            Js5CacheSource(CacheLibrary(cachePath), xteaManager)
+        }
 
         val spriteLoader = SpriteLoader(cacheLibrary)
         val textureLoader = TextureLoader(cacheLibrary, paramsManager)
         val regionLoader = RegionLoader(cacheLibrary, paramsManager)
-        val locationsLoader = LocationsLoader(cacheLibrary, xteaManager)
+        val locationsLoader = LocationsLoader(cacheLibrary)
         val objectLoader = ObjectLoader(cacheLibrary)
         val underlayLoader = UnderlayLoader(cacheLibrary)
         val overlayLoader = OverlayLoader(cacheLibrary)

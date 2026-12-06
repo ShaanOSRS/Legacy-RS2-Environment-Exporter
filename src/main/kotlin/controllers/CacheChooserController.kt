@@ -2,7 +2,10 @@ package controllers
 
 import AppConstants
 import cache.ParamsManager
+import cache.CacheSource
+import cache.Js5CacheSource
 import cache.XteaManager
+import cache.legacy.LegacyCacheSource
 import com.displee.cache.CacheLibrary
 import com.fasterxml.jackson.core.JsonProcessingException
 import com.fasterxml.jackson.databind.JsonMappingException
@@ -11,10 +14,6 @@ import controllers.main.MainController
 import models.StartupOptions
 import models.config.ConfigOptions
 import models.openrs2.OpenRs2Cache
-import org.apache.commons.compress.archivers.tar.TarArchiveEntry
-import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
-import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
-import org.jsoup.Jsoup
 import ui.FilteredListModel
 import ui.listener.DocumentTextListener
 import ui.listener.FilterTextListener
@@ -60,7 +59,7 @@ class CacheChooserController(
     private val configOptions: ConfigOptions,
     private val startupOptions: StartupOptions,
 ) : JFrame(title) {
-    var cacheLibrary: CacheLibrary? = null
+    var cacheLibrary: CacheSource? = null
     var xteaManager: XteaManager? = null
     private val paramsManager: ParamsManager = ParamsManager()
 
@@ -146,7 +145,7 @@ class CacheChooserController(
             }
         )
 
-        val lblRuneStats = JLabel("Caches available from RuneStats")
+        val lblRuneStats = JLabel("2004 to May 2006 caches available from OpenRS2")
         val lblFilter = JLabel("Filter:").apply {
             displayedMnemonic = 'F'.code
             labelFor = txtFilter
@@ -255,7 +254,6 @@ class CacheChooserController(
         btnLaunch: JButton
     ) {
         val cacheLibrary = cacheLibrary ?: return
-        val xteaManager = xteaManager ?: return
         val paramsManager = paramsManager
 
         btnLaunch.isEnabled = false
@@ -268,10 +266,9 @@ class CacheChooserController(
             // load and open main scene
             SwingUtilities.invokeLater {
                 MainController(
-                    "OSRS Environment Exporter",
+                    "Legacy RS2 Environment Exporter",
                     configOptions,
                     startupOptions,
-                    xteaManager,
                     cacheLibrary,
                     paramsManager
                 ).isVisible = true
@@ -286,18 +283,27 @@ class CacheChooserController(
         listCachesPlaceholder: JLabel
     ) {
         try {
-            val doc = Jsoup.connect(RUNESTATS_URL).get()
-            cacheListModel.backingList = doc.select("a")
-                .map { col -> col.attr("href") }
-                .filter { it.length > 10 } // get rid of ../ and ./types
-                .reversed()
+            val labels = OpenRs2Api().getCaches()
+                .filter { it.game == "runescape" && it.timestamp != null }
+                .filter { (it.timestamp!!.substring(0, 4).toIntOrNull() ?: 9999) in 2004..2006 }
+                // Old file format (dat + idx0-4) only: builds 200-377 (up to May 2006). Later builds use dat2/js5.
+                .filter { (it.builds.firstOrNull()?.major ?: 0) in 200..MAX_LEGACY_BUILD }
+                // Skip partial or damaged archives.
+                .filter { (it.size ?: 0) > 3_000_000 && (it.validIndexes ?: 0) >= 11 }
+                .sortedBy { it.timestamp }
+                .map {
+                    val majors = it.builds.map { b -> b.major }
+                    val build = if (majors.size > 1) "${majors.min()}-${majors.max()}" else "${majors.firstOrNull() ?: 0}"
+                    "${it.timestamp!!.substring(0, 10)}  build $build  (${(it.size ?: 0) / 1_000_000} MB)  #${it.id}"
+                }
+            cacheListModel.backingList = labels
             cacheList.isVisible = true
             listCachesPlaceholder.isVisible = false
         } catch (e: Exception) {
             e.printStackTrace()
-            listCachesPlaceholder.text += "\n\n${e.message}"
+            listCachesPlaceholder.text += " - ${e.message}"
             if (e is SSLHandshakeException) {
-                listCachesPlaceholder.text += "\n\nSSLHandshakeException is a known bug with certain Java versions, try updating."
+                listCachesPlaceholder.text += " - SSLHandshakeException is a known bug with certain Java versions, try updating."
             }
         }
     }
@@ -307,34 +313,44 @@ class CacheChooserController(
         onComplete: (String) -> Unit,
         onFailure: (IOException) -> Unit,
     ) {
-        val destFolder = File("${AppConstants.CACHES_DIRECTORY}/${cacheName.removeSuffix(".tar.gz")}")
+        val id = cacheName.substringAfterLast('#', "").takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
+        if (id == null) {
+            onFailure(IOException("Unrecognised cache entry: $cacheName"))
+            return
+        }
+        val date = cacheName.substring(0, 10)
+        val build = cacheName.substringAfter("build ", "0").takeWhile { it.isDigit() || it == '-' }.ifEmpty { "0" }
+        val destFolder = File("${AppConstants.CACHES_DIRECTORY}/$date-build$build-id$id")
+        val existedBefore = destFolder.exists()
 
         Thread {
             try {
-                val conn = URL("$RUNESTATS_URL/$cacheName").openConnection()
-                conn.addRequestProperty("User-Agent", "osrs-environment-exporter")
-                BufferedInputStream(conn.getInputStream()).use { inputStream ->
-                    val tarIn = TarArchiveInputStream(
-                        GzipCompressorInputStream(inputStream)
-                    )
-                    var tarEntry: TarArchiveEntry? = tarIn.nextTarEntry
-                    while (tarEntry != null) {
-                        val dest = File(destFolder, tarEntry.name)
-                        if (tarEntry.isDirectory) {
+                val conn = URL("https://archive.openrs2.org/caches/runescape/$id/disk.zip").openConnection()
+                conn.addRequestProperty("User-Agent", "legacy-rs2-environment-exporter")
+                conn.connectTimeout = 15_000
+                conn.readTimeout = 60_000
+                java.util.zip.ZipInputStream(BufferedInputStream(conn.getInputStream())).use { zip ->
+                    var entry = zip.nextEntry
+                    while (entry != null) {
+                        val dest = File(destFolder, entry.name)
+                        if (!dest.toPath().toAbsolutePath().normalize().startsWith(destFolder.toPath().toAbsolutePath().normalize())) {
+                            throw IOException("Illegal zip entry: ${entry.name}")
+                        }
+                        if (entry.isDirectory) {
                             dest.mkdirs()
                         } else {
-                            Files.copy(tarIn, dest.toPath())
+                            dest.parentFile.mkdirs()
+                            Files.copy(zip, dest.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
                         }
-                        tarEntry = tarIn.nextTarEntry
+                        entry = zip.nextEntry
                     }
-                    tarIn.close()
-
-                    SwingUtilities.invokeLater {
-                        onComplete(destFolder.absolutePath)
-                    }
+                }
+                SwingUtilities.invokeLater {
+                    onComplete(destFolder.absolutePath)
                 }
             } catch (e: IOException) {
                 e.printStackTrace()
+                if (!existedBefore) destFolder.deleteRecursively() // don't leave a partial cache behind
                 SwingUtilities.invokeLater {
                     onFailure(e)
                 }
@@ -354,8 +370,22 @@ class CacheChooserController(
 
         btnLaunch.isEnabled = true
         lblErrorText.text = ""
-        cacheLibrary = try {
-            CacheLibrary("${txtCacheLocation.text}/cache")
+        cacheLibrary = null
+        xteaManager = null
+        val cachePath = "${txtCacheLocation.text}/cache"
+        if (LegacyCacheSource.isLegacyCache(cachePath)) {
+            cacheLibrary = try {
+                LegacyCacheSource(cachePath)
+            } catch (e: Exception) {
+                lblErrorText.text = defaultErrorText(e)
+                btnLaunch.isEnabled = false
+                return
+            }
+            return
+        }
+
+        val library = try {
+            CacheLibrary(cachePath)
         } catch (e: Exception) {
             lblErrorText.text = defaultErrorText(e)
             btnLaunch.isEnabled = false
@@ -365,7 +395,7 @@ class CacheChooserController(
         xteaManager = try {
             XteaManager(txtCacheLocation.text)
         } catch (e: Exception) {
-            if(e is JsonMappingException || e is JsonProcessingException) {
+            if (e is JsonMappingException || e is JsonProcessingException) {
                 lblErrorText.text = "Bad cache: Could not decode xteas file: ${e.message}"
                 return
             }
@@ -375,7 +405,7 @@ class CacheChooserController(
                 if (msg.contains("xteas.json")) {
                     println("cache decryption keys not found as part of installed cache. Searching archive.openrs2.org")
                     val success = tryLocateCacheKeys(txtCacheLocation.text)
-                    if(!success) {
+                    if (!success) {
                         defaultErrorText(e)
                     }
                     return
@@ -387,6 +417,8 @@ class CacheChooserController(
             return
         }
 
+        cacheLibrary = xteaManager?.let { Js5CacheSource(library, it) }
+
         try {
             paramsManager.loadFromPath(txtCacheLocation.text)
         } catch (e: Exception) {
@@ -396,7 +428,7 @@ class CacheChooserController(
         }
     }
 
-     /**
+    /**
       * Fetches the list of all available caches from OpenRS2 archive and filters for a cache which matches the
       *  date on the user's selected cache.
       *
@@ -470,7 +502,7 @@ class CacheChooserController(
     }
 
     companion object {
-        private const val RUNESTATS_URL = "https://archive.runestats.com/osrs"
+        private const val MAX_LEGACY_BUILD = 377
         private const val OPENRS2_URL = "https://archive.openrs2.org"
     }
 }
