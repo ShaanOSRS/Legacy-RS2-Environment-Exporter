@@ -32,7 +32,7 @@ For a general walkthrough, see TheSkulled's [tutorial video for the original exp
 - Location names come from the modern OSRS list; some differ or did not exist in 2004 to 2006.
 
 ## Development note
-The old-cache support in this fork was developed with the help of AI coding tools (Anthropic's Claude), with the author directing the work, reviewing and testing the results.
+The old-cache support in this fork was developed with the help of AI coding tools (Anthropic's Claude), with the author directing the work, reviewing and testing the results. Bug reports are welcome in the [issue tracker](https://github.com/ShaanOSRS/Legacy-RS2-Environment-Exporter/issues).
 
 ## Legal
 Not affiliated with or endorsed by Jagex Ltd. RuneScape and Old School RuneScape are trademarks of Jagex Ltd.
