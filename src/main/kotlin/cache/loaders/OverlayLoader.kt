@@ -31,10 +31,10 @@ import cache.definitions.OverlayDefinition
 import cache.utils.read24BitInt
 import cache.utils.readString
 import cache.utils.readUnsignedByte
-import com.displee.cache.CacheLibrary
+import cache.CacheSource
 import java.nio.ByteBuffer
 
-class OverlayLoader(cacheLibrary: CacheLibrary) {
+class OverlayLoader(source: CacheSource) {
     private val overlayDefinitionCache = HashMap<Int, OverlayDefinition>()
 
     fun get(id: Int): OverlayDefinition? {
@@ -69,10 +69,7 @@ class OverlayLoader(cacheLibrary: CacheLibrary) {
     }
 
     init {
-        val index = cacheLibrary.index(IndexType.CONFIGS.id)
-        val archive = index.archive(ConfigType.OVERLAY.id)
-        for (file in archive!!.fileIds()) {
-            val data = cacheLibrary.data(IndexType.CONFIGS.id, ConfigType.OVERLAY.id, file)
+        for ((file, data) in source.overlayData()) {
             val def = load(file, data)
             overlayDefinitionCache[def.id] = def
         }

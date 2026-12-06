@@ -30,21 +30,19 @@ import cache.definitions.SpriteDefinition
 import cache.utils.read24BitInt
 import cache.utils.readUnsignedByte
 import cache.utils.readUnsignedShort
-import com.displee.cache.CacheLibrary
+import cache.CacheSource
 import java.nio.ByteBuffer
 
-class SpriteLoader(cacheLibrary: CacheLibrary) {
+class SpriteLoader(source: CacheSource) {
     private val spriteDefinitionCache = HashMap<Int, SpriteDefinition>()
 
     init {
-        for (archive in cacheLibrary.index(IndexType.SPRITES.id).archiveIds()) {
-            val data = cacheLibrary.data(IndexType.SPRITES.id, archive) ?: continue
+        for ((archive, data) in source.spriteData()) {
             val defs = load(archive, data)
             for (def in defs) {
                 spriteDefinitionCache[def.id] = def
             }
         }
-        cacheLibrary.index(IndexType.SPRITES.id).unCache() // free memory
     }
 
     fun get(id: Int): SpriteDefinition? {

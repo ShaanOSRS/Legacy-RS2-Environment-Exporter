@@ -25,18 +25,16 @@
  */
 package cache.loaders
 
-import cache.XteaManager
+import cache.CacheSource
 import cache.definitions.Location
 import cache.definitions.LocationsDefinition
 import cache.utils.readUnsignedShortSmart
 import cache.utils.readUnsignedSmartShortExtended
-import com.displee.cache.CacheLibrary
 import org.slf4j.LoggerFactory
 import java.nio.ByteBuffer
 
 class LocationsLoader(
-    private val library: CacheLibrary,
-    private val xtea: XteaManager,
+    private val source: CacheSource,
 ) : ThreadsafeLazyLoader<LocationsDefinition>() {
     private val logger = LoggerFactory.getLogger(LocationsLoader::class.java)
 
@@ -45,13 +43,11 @@ class LocationsLoader(
 
         val x = (id shr 8) and 0xFF
         val y = id and 0xFF
-        val xteaKeys = xtea.getKeys(id)
-        if (xteaKeys == null) {
-            logger.warn("Could not get xtea keys for region $id ($x, $y)")
+        val landscape = source.landData(x, y)
+        if (landscape == null) {
+            logger.warn("No object data for region $id ($x, $y); it will have terrain only")
             return null
         }
-
-        val landscape = library.data(5, "l${x}_$y", xteaKeys) ?: return null
 
         val buffer = ByteBuffer.wrap(landscape)
 

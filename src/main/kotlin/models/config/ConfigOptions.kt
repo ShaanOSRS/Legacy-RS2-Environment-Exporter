@@ -8,7 +8,7 @@ import controllers.worldRenderer.Renderer.PreferredPriorityRenderer as PriorityR
 
 class ConfigOptions(private val configuration: Configuration) {
     val lastCacheDir = ConfigOption("last-cache-dir", ConfigOptionType.string, "")
-    val initialRegionId = ConfigOption("initial-region-id", ConfigOptionType.int, 15256)
+    val initialRegionId = ConfigOption("initial-region-id", ConfigOptionType.int, 12850)
     val initialRadius = ConfigOption("initial-radius", ConfigOptionType.int, 1)
     val fpsCap = ConfigOption("fps-cap", ConfigOptionType.intToggle, 60, "Limit FPS", 'F')
     val powerSavingMode = ConfigOption("power-saving-mode", ConfigOptionType.boolean, false, "Power saving mode", 'P')
