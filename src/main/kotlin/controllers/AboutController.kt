@@ -16,7 +16,6 @@ import javax.swing.SwingConstants
 
 class AboutController(val owner: Frame, title: String) : JDialog(owner, title) {
     init {
-        preferredSize = Dimension(640, 300)
         layout = BoxLayout(contentPane, BoxLayout.PAGE_AXIS)
         defaultCloseOperation = DISPOSE_ON_CLOSE
 
@@ -25,7 +24,17 @@ class AboutController(val owner: Frame, title: String) : JDialog(owner, title) {
             alignmentX = CENTER_ALIGNMENT
             font = font.deriveFont(18f)
         }.let(::add)
-        JLabel(PackageMetadata.VERSION, SwingConstants.CENTER).apply {
+        JLabel("2004 to May 2006 RuneScape caches", SwingConstants.CENTER).apply {
+            alignmentX = CENTER_ALIGNMENT
+            font = font.deriveFont(14f)
+        }.let(::add)
+        JLabel("Version " + PackageMetadata.VERSION + " (based on upstream 2.4.2)", SwingConstants.CENTER).apply {
+            alignmentX = CENTER_ALIGNMENT
+        }.let(::add)
+        JLabel("Fork focused on 2004 to May 2006 caches, by ShaanOSRS", SwingConstants.CENTER).apply {
+            alignmentX = CENTER_ALIGNMENT
+        }.let(::add)
+        JLabel("Original project:", SwingConstants.CENTER).apply {
             alignmentX = CENTER_ALIGNMENT
         }.let(::add)
         JLinkLabel("https://github.com/ConnorDY/OSRS-Environment-Exporter", align = SwingConstants.CENTER).apply {
@@ -59,9 +68,17 @@ class AboutController(val owner: Frame, title: String) : JDialog(owner, title) {
             JLinkLabel("https://github.com/partyvaper/osrs-map-editor", "@partyvaper's fork"),
             JLabel("."),
         ).let(::add)
+        sideBySide(
+            JLabel("Old caches and downloads from the "),
+            JLinkLabel("https://archive.openrs2.org/", "OpenRS2 Archive"),
+            JLabel("."),
+        ).let(::add)
         Box.createGlue().let(::add)
 
         headingLabel("Licenses").let(::add)
+        JLabel("This program is free software licensed under the GNU GPL v3, as is this fork.", SwingConstants.CENTER).apply {
+            alignmentX = CENTER_ALIGNMENT
+        }.let(::add)
         sideBySide(
             JLabel("This application uses code from "),
             JLinkLabel("https://runelite.net/", "RuneLite"),
@@ -83,6 +100,8 @@ class AboutController(val owner: Frame, title: String) : JDialog(owner, title) {
         Box.createGlue().let(::add)
 
         pack()
+        // Size to the content (height) but keep a sensible minimum width.
+        size = Dimension(maxOf(width, 640), height + 20)
     }
 
     private fun headingLabel(text: String) =

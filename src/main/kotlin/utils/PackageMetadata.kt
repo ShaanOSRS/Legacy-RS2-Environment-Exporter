@@ -9,7 +9,7 @@ object PackageMetadata {
         }
 
     val NAME: String by lazy {
-        getPackageInfo { it.implementationTitle } ?: "OSRS Environment Exporter"
+        getPackageInfo { it.implementationTitle } ?: "Legacy RS2 Environment Exporter"
     }
 
     val VERSION: String by lazy {
