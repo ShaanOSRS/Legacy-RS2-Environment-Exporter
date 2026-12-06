@@ -37,7 +37,7 @@ The old-cache support in this fork was developed with the help of AI coding tool
 ## Legal
 Not affiliated with or endorsed by Jagex Ltd. RuneScape and Old School RuneScape are trademarks of Jagex Ltd.
 All game assets belong to Jagex. No caches are distributed with this project; they are downloaded at runtime from the OpenRS2 Archive.
-Licensed under GPL-3.0, like upstream. This is a modified version of OSRS-Environment-Exporter 2.4.2, modified by ShaanOSRS in 2026; the changes are listed in `CHANGELOG.md` and the git history. See `THIRD_PARTY_NOTICES.md`.
+Licensed under GPL-3.0, like upstream. This is a modified version of ConnorDY's OSRS-Environment-Exporter (forked from upstream `main` at commit 61d461d, 31 commits after the 2.4.2 release), modified by ShaanOSRS in 2026; the changes are listed in `CHANGELOG.md` and the git history. See `THIRD_PARTY_NOTICES.md`.
 
 ## Troubleshooting
 

@@ -2,9 +2,9 @@
 
 ## 1.0.0 &ndash; Legacy RS2 fork
 
-First release of the Legacy RS2 Environment Exporter, a fork of ConnorDY's OSRS-Environment-Exporter 2.4.2.
+First release of the Legacy RS2 Environment Exporter, a fork of ConnorDY's OSRS-Environment-Exporter (upstream `main` at commit 61d461d, 31 commits after the 2.4.2 release).
 Everything under "Differences from upstream" is specific to this fork. The "Carried over from upstream" section lists
-upstream changes that were unreleased at the time of forking.
+upstream changes made after the 2.4.2 release.
 
 ### Differences from upstream
 
@@ -30,7 +30,7 @@ upstream changes that were unreleased at the time of forking.
 - Location names come from the modern list; some differ or did not exist in 2004 to 2006.
 - Some archived caches are missing files, so a few regions may load without objects.
 
-### Carried over from upstream (unreleased at time of fork)
+### Upstream changes made after the 2.4.2 release
 
 - More locations added
 

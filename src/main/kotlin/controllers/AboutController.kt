@@ -28,7 +28,7 @@ class AboutController(val owner: Frame, title: String) : JDialog(owner, title) {
             alignmentX = CENTER_ALIGNMENT
             font = font.deriveFont(14f)
         }.let(::add)
-        JLabel("Version " + PackageMetadata.VERSION + " (based on upstream 2.4.2)", SwingConstants.CENTER).apply {
+        JLabel("Version " + PackageMetadata.VERSION + " (forked after upstream 2.4.2)", SwingConstants.CENTER).apply {
             alignmentX = CENTER_ALIGNMENT
         }.let(::add)
         JLabel("Fork focused on 2004 to May 2006 caches, by ShaanOSRS", SwingConstants.CENTER).apply {
