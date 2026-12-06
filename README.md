@@ -1,52 +1,43 @@
 # Legacy RS2 Environment Exporter
 
-Tool for exporting 2004 to 2006 RuneScape 2 maps from legacy caches so that they can be used in 3D modeling programs like Blender.
+Export RuneScape 2 maps from 2004 to 2006 (game builds 243 to 377) to glTF files you can import into Blender.
 
 ![Screenshot of the application showing Varrock from the June 2004 cache (build 243)](./docs/screenshot.webp)
 
-## 2004 to May 2006 RuneScape cache support (fork)
+This is a fork of [ConnorDY/OSRS-Environment-Exporter](https://github.com/ConnorDY/OSRS-Environment-Exporter) that reads the old cache format used before late May 2006 (`main_file_cache.dat`, `idx0` to `idx4`, `.jag` archives). For modern Old School RuneScape caches, use the original project.
 
-This is a fork of [ConnorDY/OSRS-Environment-Exporter](https://github.com/ConnorDY/OSRS-Environment-Exporter)
-that focuses on pre-JS5 RuneScape 2 caches (`main_file_cache.dat` + `idx0-4`, `.jag` archives), such as
-those from June 2004 to May 2006.
+## Requirements
+- Java 19 or newer (tested on Java 21). Check with `java --version`.
+- Internet access to download a cache, or a copy of an old cache you already have. No game caches are included.
 
-**Supported:** old-format caches from the [OpenRS2 Archive](https://archive.openrs2.org/), builds 243 to 377. The download list offers the complete ones (about 60 caches). In testing, Varrock and Falador exported without errors from one cache of every build I tried (49 builds in that range), but only a handful of builds (243, 289, 317, 367) were inspected by eye, and other areas have not been checked. Some caches are missing a small share of their files, so a few regions may load without objects or show gaps. Builds from late May 2006 onward use a newer file format and are not supported.
-This fork is built for those old caches. Modern OSRS caches are not offered in the download list and are untested here; use the original project for them.
+## Quick start
+1. Download the zip from [Releases](https://github.com/ShaanOSRS/Legacy-RS2-Environment-Exporter/releases) and unzip it.
+2. Windows: double-click `run.bat`. macOS/Linux: run `chmod +x run`, then `./run`.
+3. Pick a cache from the list and click **Download** (from the [OpenRS2 Archive](https://archive.openrs2.org/), saved in `caches/`), or **Browse** to a folder that contains `cache/main_file_cache.dat`. Then click **Launch**.
+4. Open **World > Location Search** and choose a place (only places that exist in that cache are listed), then click **Export**.
+5. The files are written to `output/<timestamp>/`: `scene.gltf`, `data.bin` and a `Textures` folder. Keep them together.
+6. In Blender, choose **File > Import > glTF 2.0** and select `scene.gltf`. The default scale is 1:128, so one game tile is one Blender unit. You can change it under **Edit > Preferences > Export scale**.
 
-### Usage
-1. Install Java 19 or newer (tested on Java 21).
-2. Run `run.bat` (Windows) or `./run` (macOS/Linux).
-3. Pick a cache from the "2004 to May 2006 caches available from OpenRS2" list and click Download, or Browse to a folder that contains `cache/main_file_cache.dat`. Then Launch.
-4. Use World > Location Search (only places that exist in that cache are listed), then Export.
-   Use **Change Cache** in the toolbar to switch caches (this restarts the program).
+**Change Cache** in the toolbar switches to another cache; the program restarts.
 
-### Known limitations
-- Translucent faces may render or export incorrectly.
-- A few textures are solid blue placeholders in the original cache data.
-- Floor texture orientation may differ from the original client.
-- Location names come from the modern list; some differ or did not exist in 2004-2006.
+For a general walkthrough, see TheSkulled's [tutorial video for the original exporter](https://www.youtube.com/watch?v=NhqLDY9QH7k). The cache chooser is different in this fork.
 
-### Development note
-The old-cache support in this fork was developed with the help of AI coding tools (Anthropic's Claude), with the author directing the work, reviewing and testing the results. Bug reports are welcome.
+## What has been tested
+- Varrock and Falador exported without errors from one cache of each of 49 builds. Builds 243, 289, 317 and 367 were checked by eye; other builds and areas were not.
+- Some caches are missing a small share of their files, so a few regions may load without objects or show gaps.
+- Not supported: builds from late May 2006 onward use a newer file format. Modern OSRS caches are untested in this fork.
 
-### Legal
+## Known limitations
+- Translucent faces, a few solid-blue placeholder textures (as stored in the cache) and floor texture orientation may differ from the original game.
+- Location names come from the modern OSRS list; some differ or did not exist in 2004 to 2006.
+
+## Development note
+The old-cache support in this fork was developed with the help of AI coding tools (Anthropic's Claude), with the author directing the work, reviewing and testing the results.
+
+## Legal
 Not affiliated with or endorsed by Jagex Ltd. RuneScape and Old School RuneScape are trademarks of Jagex Ltd.
 All game assets belong to Jagex. No caches are distributed with this project; they are downloaded at runtime from the OpenRS2 Archive.
 Licensed under GPL-3.0, like upstream. This is a modified version of OSRS-Environment-Exporter 2.4.2, modified by ShaanOSRS in 2026; the changes are listed in `CHANGELOG.md` and the git history. See `THIRD_PARTY_NOTICES.md`.
-
-## Downloading
-
-Please visit the Releases page of this repository (or the [original project](https://github.com/ConnorDY/OSRS-Environment-Exporter/releases) for modern-cache builds) to download the application.
-
-We recommend using the latest release unless you are having problems with it.
-
-## How to use
-
-If you're on Windows, double click `run.bat` to launch the application.
-
-If you're on macOS or Linux, open a terminal window, change directory to where you extracted the application, then execute the following command: `./run`.
-
-[TheSkulled](https://www.youtube.com/channel/UC3NPPMYWrCH4oCFeKRf9Ltw) made a lovely [tutorial video for the original exporter](https://www.youtube.com/watch?v=NhqLDY9QH7k) for the exporter. Give it a watch! 👀
 
 ## Troubleshooting
 
@@ -59,6 +50,11 @@ To check which version of Java you have installed, open Command Prompt (or a ter
 java --version
 ```
 
+Other common problems:
+- The model is tiny or huge in Blender: change **Edit > Preferences > Export scale** and export again.
+- Textures are missing in Blender: keep the `Textures` folder next to `scene.gltf`.
+- Settings are stored in `config.properties` in the program folder.
+
 ## Configuration
 
 | Config                     | Type      | Default Value    | Description                                                                                                                                                                                                  |
@@ -68,7 +64,7 @@ java --version
 | `check-for-updates`        | `Boolean` | `true`           | If enabled, will check for newer versions of the application after the cache chooser screen.                                                                                                                 |
 | `debug`                    | `Boolean` | `false`          | If enabled, the cache chooser will load the most recently used cache automatically, and a small suite of debug options will be accessible from the toolbar.                                                  |
 | `fov`                      | `Double`  | `90.0`           | The field of view to use for the camera, in degrees, relative to the width of the viewport.                                                                                                                  |
-| `fps-cap`                  | `Int`     | `0`              | Caps the frame rate (FPS) to the provided value. A value of `0` means no cap.                                                                                                                                |
+| `fps-cap`                  | `Int`     | `60`             | Caps the frame rate (FPS). Set to off for no cap.                                                                                                                                                              |
 | `initial-radius`           | `Int`     | `1`              | The initial radius to load.                                                                                                                                                                                  |
 | `initial-region-id`        | `Int`     | `12850`          | The initial region to load.                                                                                                                                                                                  |
 | `last-cache-dir`           | `String`  | Empty            | The last cache that was used.                                                                                                                                                                                |
@@ -77,7 +73,7 @@ java --version
 | `power-saving-mode`        | `Boolean` | `false`          | If enabled, will attempt to keep the idle frame rate as low as possible without impacting usability.                                                                                                         |
 | `priority-renderer`        | `Enum`    | Varies           | The face-sorting renderer to use. May not actually sort faces. One of `GLSL`, `CPU_NAIVE`. Set to `CPU_NAIVE` on MacOS due to missing compute shader support, and `GLSL` everywhere else.                    |
 | `sample-shading`           | `Boolean` | `false`          | If enabled, tells OpenGL to shade sub-samples in MSAA (OpenGL 4.0+).                                                                                                                                         |
-| `scale-mode`               | `Enum`    | `SCALE_1TO128`   | The scaling mode to use. One of `SCALE_1TO1`, `SCALE1TO100`, `SCALE_1TO128`. See also `--scale`.                                                                                                             |
+| `scale-mode`               | `Enum`    | `SCALE_1TO128`   | The scaling mode to use. One of `SCALE_1TO1`, `SCALE_1TO100`, `SCALE_1TO128`. `SCALE_1TO128` means 1 game tile per Blender unit. See also `--scale`.                                                                                                             |
 
 ## Development
 
@@ -110,4 +106,10 @@ This project is a fork of [ConnorDY/OSRS-Environment-Exporter](https://github.co
 Based on [@tpetrychyn](https://github.com/tpetrychyn)'s [OSRS Map Editor](https://github.com/tpetrychyn/osrs-map-editor).
 
 Using changes from [@partyvaper](https://github.com/partyvaper)'s [fork](https://github.com/partyvaper/osrs-map-editor).
+
+Original idea by [Trillion](https://twitter.com/TrillionStudios).
+
+Uses code from [RuneLite](https://runelite.net/) (BSD 2-Clause) and [Kyle Fricilone's OpenRS](https://github.com/kfricilone/OpenRS) (MIT).
+
+Old caches come from the [OpenRS2 Archive](https://archive.openrs2.org/).
 

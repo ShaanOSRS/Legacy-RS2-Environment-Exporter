@@ -27,6 +27,8 @@ upstream changes that were unreleased at the time of forking.
 - Builds from late May 2006 onward use a newer file format and are not supported.
 - Translucent faces, a few placeholder (solid blue) textures and floor texture orientation may differ from the original game.
 - Modern OSRS caches are not offered in the download list and are untested in this fork.
+- Location names come from the modern list; some differ or did not exist in 2004 to 2006.
+- Some archived caches are missing files, so a few regions may load without objects.
 
 ### Carried over from upstream (unreleased at time of fork)
 

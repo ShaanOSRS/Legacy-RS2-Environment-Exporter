@@ -18,6 +18,16 @@ assignees: ''
   to make sure your issue has not already been fixed.
 -->
 
+## Environment
+
+- Exporter version (shown in the About dialog):
+- Cache build and OpenRS2 id (the `#id` in the cache list, or the folder name):
+- Location or region ID, and radius:
+- Operating system:
+- Java version (`java --version`):
+- Graphics card (if the preview is the problem):
+- Console output or error text (if any):
+
 ## Steps to reproduce
 
 1.

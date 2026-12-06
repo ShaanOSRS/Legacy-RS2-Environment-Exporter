@@ -42,8 +42,8 @@ class AboutController(val owner: Frame, title: String) : JDialog(owner, title) {
         }.let(::add)
         Box.createRigidArea(Dimension(20, 20)).let(::add)
         JLabel(
-            "<html>This application enables exporting Old School RuneScape environments" +
-                " so they can be used in 3D modeling programs like Blender.</html>",
+            "<html>This application exports RuneScape 2 map areas (2004 to May 2006)" +
+                " so they can be used in 3D modelling programs like Blender.</html>",
             SwingConstants.CENTER
         ).apply {
             alignmentX = CENTER_ALIGNMENT
@@ -121,7 +121,7 @@ class AboutController(val owner: Frame, title: String) : JDialog(owner, title) {
     }
 
     private fun showLicense(project: String) {
-        val licenseDialog = LicenseViewerController(owner, "RuneLite License", project)
+        val licenseDialog = LicenseViewerController(owner, "$project License", project)
         licenseDialog.setLocationRelativeTo(owner)
         licenseDialog.isVisible = true
     }
