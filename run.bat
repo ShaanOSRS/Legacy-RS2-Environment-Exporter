@@ -1,2 +1,2 @@
 @echo off
-java -jar ./build/libs/legacy-rs2-environment-exporter-fat-2.5.0.jar %*
+java -jar ./build/libs/legacy-rs2-environment-exporter-fat-1.0.0.jar %*

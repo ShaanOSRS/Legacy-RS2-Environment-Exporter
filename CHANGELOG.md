@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.5.0 &ndash; Legacy RS2 fork
+## 1.0.0 &ndash; Legacy RS2 fork
 
 First release of the Legacy RS2 Environment Exporter, a fork of ConnorDY's OSRS-Environment-Exporter 2.4.2.
 Everything under "Differences from upstream" is specific to this fork. The "Carried over from upstream" section lists

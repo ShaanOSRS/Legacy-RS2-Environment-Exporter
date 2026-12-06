@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "link.cdy"
-version = "2.5.0"
+version = "1.0.0"
 
 repositories {
     mavenCentral()
