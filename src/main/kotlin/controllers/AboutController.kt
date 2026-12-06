@@ -54,6 +54,11 @@ class AboutController(val owner: Frame, title: String) : JDialog(owner, title) {
 
         headingLabel("Credits").let(::add)
         sideBySide(
+            JLabel("Fork of "),
+            JLinkLabel("https://github.com/ConnorDY/OSRS-Environment-Exporter", "ConnorDY's OSRS-Environment-Exporter"),
+            JLabel(" and its contributors."),
+        ).let(::add)
+        sideBySide(
             JLabel("Original idea by "),
             JLinkLabel("https://twitter.com/TrillionStudios", "Trillion"),
             JLabel("."),

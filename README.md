@@ -105,6 +105,8 @@ java --version
 
 ## Credits
 
+This project is a fork of [ConnorDY/OSRS-Environment-Exporter](https://github.com/ConnorDY/OSRS-Environment-Exporter) by [@ConnorDY](https://github.com/ConnorDY) and its [contributors](https://github.com/ConnorDY/OSRS-Environment-Exporter/graphs/contributors). Most of the exporter, the renderer and the glTF export are their work.
+
 Based on [@tpetrychyn](https://github.com/tpetrychyn)'s [OSRS Map Editor](https://github.com/tpetrychyn/osrs-map-editor).
 
 Using changes from [@partyvaper](https://github.com/partyvaper)'s [fork](https://github.com/partyvaper/osrs-map-editor).
