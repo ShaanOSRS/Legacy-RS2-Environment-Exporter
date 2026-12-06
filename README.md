@@ -23,9 +23,8 @@ This is a fork of [ConnorDY/OSRS-Environment-Exporter](https://github.com/Connor
 For a general walkthrough, see TheSkulled's [tutorial video for the original exporter](https://www.youtube.com/watch?v=NhqLDY9QH7k). The cache chooser is different in this fork.
 
 ## What has been tested
-- Varrock and Falador exported without errors from one cache of each of 49 builds. Builds 243, 289, 317 and 367 were checked by eye; other builds and areas were not.
-- Some caches are missing a small share of their files, so a few regions may load without objects or show gaps.
-- Not supported: builds from late May 2006 onward use a newer file format. Modern OSRS caches are untested in this fork.
+- Tested on Varrock and Falador from 49 builds; only builds 243, 289, 317 and 367 were checked by eye.
+- Some archived caches are missing files, so a few regions may load without objects or show gaps.
 
 ## Known limitations
 - Translucent faces, a few solid-blue placeholder textures (as stored in the cache) and floor texture orientation may differ from the original game.
